@@ -28,7 +28,7 @@ export default async function repointInventoryItemSellers({
          GROUP BY oi.inventory_item_id
          HAVING count(DISTINCT o.seller_id) = 1
        )
-       UPDATE "inventory_item_seller" l
+       UPDATE "inventory_inventory_item_seller_seller" l
        SET seller_id = owner.seller_id, updated_at = now()
        FROM owner
        WHERE l.inventory_item_id = owner.inventory_item_id
@@ -45,12 +45,12 @@ export default async function repointInventoryItemSellers({
          GROUP BY oi.inventory_item_id
          HAVING count(DISTINCT o.seller_id) = 1
        )
-       INSERT INTO "inventory_item_seller" (id, inventory_item_id, seller_id, created_at, updated_at)
+       INSERT INTO "inventory_inventory_item_seller_seller" (id, inventory_item_id, seller_id, created_at, updated_at)
        SELECT 'link_' || replace(gen_random_uuid()::text, '-', ''),
               owner.inventory_item_id, owner.seller_id, now(), now()
        FROM owner
        WHERE NOT EXISTS (
-         SELECT 1 FROM "inventory_item_seller" l
+         SELECT 1 FROM "inventory_inventory_item_seller_seller" l
          WHERE l.inventory_item_id = owner.inventory_item_id
            AND l.deleted_at IS NULL
        )`
